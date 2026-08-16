@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lecturepipe</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="brand"><span class="brand-mark">Lecturepipe</span><span class="brand-dot">.</span></div>
+    <button class="nav-item active" data-view="new-run">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      New
+    </button>
+    <button class="nav-item" data-view="history">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      History
+    </button>
+    <button class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Settings
+    </button>
+  </nav>
+
+  <main class="content">
+
+    <section id="view-new-run" class="view">
+      <header class="view-header">
+        <h1>New lecture</h1>
+        <p class="muted">Paste a Panopto link. We handle the rest.</p>
+      </header>
+
+      <div class="card">
+        <label class="field-label" for="panopto-url">Panopto link</label>
+        <input id="panopto-url" type="text" placeholder="https://mediaweb.ap.panopto.com/Panopto/Pages/Viewer.aspx?id=..." />
+        <div class="row gap">
+          <button id="btn-generate" class="btn btn-primary">Generate notes</button>
+          <button id="btn-connect" class="btn btn-secondary">Connect Panopto</button>
+        </div>
+        <p id="new-run-error" class="error hidden"></p>
+        <p id="auth-status" class="muted small hidden"></p>
+      </div>
+    </section>
+
+    <section id="view-progress" class="view hidden">
+      <header class="view-header">
+        <h1>Generating notes</h1>
+        <p class="muted">This runs in the background — feel free to switch tabs.</p>
+      </header>
+      <div class="card">
+        <ul id="stage-list" class="stage-list"></ul>
+        <p id="progress-error" class="error hidden"></p>
+      </div>
+    </section>
+
+    <section id="view-notes" class="view hidden">
+      <header class="view-header row space-between">
+        <div>
+          <h1>Lecture notes</h1>
+          <p class="muted">Select any text to ask about it.</p>
+        </div>
+        <div class="row gap">
+          <button id="btn-download" class="btn btn-secondary">Download .md</button>
+        </div>
+      </header>
+      <div class="notes-layout">
+        <article id="notes-content" class="card notes-card"></article>
+        <aside id="chat-panel" class="card chat-card hidden">
+          <div class="row space-between">
+            <strong>Ask about this</strong>
+            <button id="chat-close" class="icon-btn">&times;</button>
+          </div>
+          <blockquote id="chat-selection" class="chat-selection"></blockquote>
+          <div id="chat-log" class="chat-log"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="Ask a question..." />
+            <button id="chat-send" class="btn btn-primary">Send</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-history" class="view hidden">
+      <header class="view-header">
+        <h1>History</h1>
+        <p class="muted">Past runs.</p>
+      </header>
+      <div id="history-list" class="card"></div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <header class="view-header">
+        <h1>Settings</h1>
+        <p class="muted">Your keys, stored locally — never sent anywhere but the providers you choose.</p>
+      </header>
+      <div class="card">
+        <div class="settings-grid">
+          <label class="field-label">Panopto site URL
+            <input id="s-panopto" type="text" placeholder="https://your-school.hosted.panopto.com" />
+          </label>
+          <label class="field-label">LLM provider
+            <select id="s-llm-provider"><option value="anthropic">Anthropic</option></select>
+          </label>
+          <label class="field-label">LLM model
+            <input id="s-llm-model" type="text" placeholder="claude-sonnet-5" />
+          </label>
+          <label class="field-label">LLM API key
+            <input id="s-llm-key" type="password" placeholder="sk-ant-..." />
+          </label>
+          <label class="field-label">Whisper provider
+            <select id="s-whisper-provider"><option value="openai">OpenAI</option></select>
+          </label>
+          <label class="field-label">Whisper API key
+            <input id="s-whisper-key" type="password" placeholder="sk-..." />
+          </label>
+        </div>
+        <div class="row gap">
+          <button id="btn-save-settings" class="btn btn-primary">Save</button>
+          <span id="settings-saved" class="muted small hidden">Saved.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/vendor/marked.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

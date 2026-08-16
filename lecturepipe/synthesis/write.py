@@ -33,6 +33,13 @@ def write_notes(aligned: list[dict], groups: list[list[int]], llm_client: LLMCli
         messages.append({"role": "user", "content": content})
         section = llm_client.complete(messages)
         messages.append({"role": "assistant", "content": section})
-        sections.append(section)
+
+        # The LLM only ever sees each keyframe as an image block — it has no
+        # way to know the file path, so it cannot write a correct `![]()`
+        # reference itself. Embed screenshots deterministically instead of
+        # relying on the model to fabricate a path string.
+        image_paths = [b["path"] for b in content if b["type"] == "image"]
+        image_markdown = "\n".join(f"![]({path})" for path in image_paths)
+        sections.append(f"{section}\n\n{image_markdown}" if image_markdown else section)
 
     return "# Lecture Notes\n\n" + "\n\n".join(sections)

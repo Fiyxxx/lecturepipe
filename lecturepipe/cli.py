@@ -32,5 +32,20 @@ def auth_refresh():
     click.echo(f"cookies saved to {cookies_path}")
 
 
+@cli.command(name="serve")
+@click.option("--port", default=8420)
+@click.option("--no-browser", is_flag=True, default=False)
+def serve_cmd(port, no_browser):
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    if not no_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
+    click.echo(f"Serving on http://127.0.0.1:{port}")
+    uvicorn.run("lecturepipe.web.server:app", host="127.0.0.1", port=port)
+
+
 if __name__ == "__main__":
     cli()

@@ -9,3 +9,6 @@ anthropic
 yt-dlp
 playwright
 pytest
+fastapi
+uvicorn
+httpx

@@ -42,3 +42,18 @@ def test_write_notes_dedupes_consecutive_keyframe_images_in_a_group():
     image_blocks = [b for b in first_call_content if b["type"] == "image"]
     assert len(image_blocks) == 1
     assert image_blocks[0]["path"] == "kf0.png"
+
+
+def test_write_notes_embeds_screenshot_markdown_deterministically():
+    # The LLM only ever sees images as binary blocks, never a file path in
+    # text, so it cannot itself produce a correct `![]()` reference — the
+    # notes must embed it regardless of what the (fake) LLM returns.
+    client = _FakeLLMClient(["## Intro\n\nsome prose with no image markup"])
+    notes = write_notes(ALIGNED, [[0, 1]], client)
+    assert "![](kf0.png)" in notes
+
+
+def test_write_notes_conversation_history_carries_raw_llm_text_only():
+    client = _FakeLLMClient(["## Intro\n\ncontent one", "## Topic Two\n\ncontent two"])
+    write_notes(ALIGNED, GROUPS, client)
+    assert client.calls[1][1]["content"] == "## Intro\n\ncontent one"
