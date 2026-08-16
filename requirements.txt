@@ -1,0 +1,11 @@
+opencv-python-headless
+Pillow
+imagehash
+numpy
+click
+python-dotenv
+openai
+anthropic
+yt-dlp
+playwright
+pytest
